@@ -23,8 +23,8 @@
 6. [Database Schema & Data Models](#6-database-schema--data-models)
 7. [Security & Authentication Architecture](#7-security--authentication-architecture)
 8. [REST API Endpoint Reference](#8-rest-api-endpoint-reference)
-9. [Local Setup, Seeding & Execution Guide](#9-local-setup-seeding--execution-guide)
-10. [Demo Credentials (Pre-Seeded)](#10-demo-credentials-pre-seeded)
+9. [Local Setup & Real-Time Data](#9-local-setup--real-time-data)
+10. [Create Your Account](#10-create-your-account)
 11. [Automated Test Suite Verification](#11-automated-test-suite-verification)
 12. [Project Viva & Technical Defense Guide](#12-project-viva--technical-defense-guide)
 
@@ -450,7 +450,7 @@ All endpoints are versioned under `/api/v1`.
 
 ---
 
-## 9. Local Setup, Seeding & Execution Guide
+## 9. Local Setup & Real-Time Data
 
 ### Prerequisites
 - **Node.js:** v18.0.0 or higher (v20+ recommended)
@@ -465,24 +465,23 @@ npm run install:all
 *(Or navigate into `server` and `client` individually and run `npm install`)*
 
 ### Step 2: Configure Environment Variables
-The application reads its environment configuration from `server/.env`. A pre-configured file is already in place. Verify or update it if needed:
+The application reads its environment configuration from `server/.env`. Create that file and configure your MongoDB connection and application secrets:
 
 ```env
 PORT=5000
 NODE_ENV=development
-MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.mongodb.net/devcollab?retryWrites=true&w=majority
-JWT_ACCESS_SECRET=devcollab_super_secret_jwt_access_key_2026_x98f2_secure
-JWT_REFRESH_SECRET=devcollab_super_secret_jwt_refresh_key_2026_q71m4_secure
+MONGODB_URI=mongodb://127.0.0.1:27017/devcollab
+JWT_ACCESS_SECRET=<long-random-secret>
+JWT_REFRESH_SECRET=<different-long-random-secret>
 CLIENT_URL=http://localhost:5173
-COOKIE_DOMAIN=localhost
 ```
 
-### Step 3: Seed the Database
-Populate the database with realistic demo accounts, sample projects, Kanban tasks across all columns, code reviews, comments, and snippets:
-```bash
-cd server
-npm run seed
-```
+For MongoDB Atlas, replace the local URI with your cluster connection string. Keep `.env` private and do not commit real credentials.
+
+### Step 3: Start with an Empty Database
+There is no demo-data seed step. The app creates records as people use it: registration creates a persisted user, creating a project creates its owner membership, and project forms create tasks, reviews, snippets, comments, and invitations in MongoDB. Changes such as task updates and comments are broadcast to connected project members with Socket.IO.
+
+Use the **Create an account** page to register the first user. New registrations get the regular `USER` platform role; platform admin privileges are not granted through public signup. Sign in with that account, create a project, then invite collaborators from its Team page.
 
 ### Step 4: Run the Application
 Open two terminal windows:
@@ -503,16 +502,9 @@ Open your browser and visit **`http://localhost:5173`**.
 
 ---
 
-## 10. Demo Credentials (Pre-Seeded)
+## 10. Create Your Account
 
-The database seed script sets up 4 accounts for testing all role capabilities:
-
-| Role | Name | Email | Password | What You Can Test |
-|---|---|---|---|---|
-| **Platform Admin** | System Administrator | `admin@devcollab.io` | `Password@123` | Access `/admin`, suspend/reactivate users, view global platform metrics. |
-| **Project Owner** | Alex Rivera | `alex@devcollab.io` | `Password@123` | Full project control of "DevCollab Core Platform", invite members, change roles, archive project. |
-| **Maintainer** | Sarah Chen | `sarah@devcollab.io` | `Password@123` | Full control of "CloudSync Microservices", review code diffs, approve/request changes. |
-| **Developer** | Marcus Vance | `marcus@devcollab.io` | `Password@123` | Drag-and-drop tasks on Kanban, post comments, submit code reviews, save snippets. |
+There are no pre-seeded users or demo credentials. Each person creates their own account through **Create an account**. User records and all workspace data are saved to the MongoDB database configured for the server. To collaborate, a project owner can invite a teammate by email; the invited person can register and accept the invitation to join the project.
 
 ---
 
