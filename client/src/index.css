@@ -8,6 +8,77 @@
   }
 }
 
+/* The existing UI uses slate utility classes throughout the app. These shared
+   overrides keep all screens consistent when the persisted theme is dark. */
+.dark {
+  color-scheme: dark;
+}
+
+.dark body,
+.dark [class~="bg-slate-50"] {
+  background-color: #0f172a !important;
+}
+
+.dark [class~="bg-white"] {
+  background-color: #1e293b !important;
+}
+
+.dark [class~="bg-slate-100"],
+.dark [class~="bg-slate-50/50"] {
+  background-color: #273449 !important;
+}
+
+.dark [class~="bg-slate-200"] {
+  background-color: #475569 !important;
+}
+
+.dark [class~="text-slate-900"] {
+  color: #f8fafc !important;
+}
+
+.dark [class~="text-slate-800"] {
+  color: #e2e8f0 !important;
+}
+
+.dark [class~="text-slate-700"] {
+  color: #cbd5e1 !important;
+}
+
+.dark [class~="text-slate-600"],
+.dark [class~="text-slate-500"],
+.dark [class~="text-slate-400"] {
+  color: #94a3b8 !important;
+}
+
+.dark [class~="text-slate-300"] {
+  color: #64748b !important;
+}
+
+.dark [class~="border-slate-200"],
+.dark [class~="border-slate-200/80"],
+.dark [class~="border-slate-100"] {
+  border-color: #334155 !important;
+}
+
+.dark [class~="hover:bg-slate-50"]:hover,
+.dark [class~="hover:bg-slate-100"]:hover {
+  background-color: #334155 !important;
+}
+
+.dark [class~="hover:text-slate-900"]:hover,
+.dark [class~="hover:text-slate-700"]:hover,
+.dark [class~="hover:text-slate-600"]:hover {
+  color: #f8fafc !important;
+}
+
+.dark input,
+.dark textarea,
+.dark select {
+  background-color: #0f172a !important;
+  color: #e2e8f0;
+  border-color: #475569;
+}
+
 /* Custom minimal scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
