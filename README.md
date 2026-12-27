@@ -1,556 +1,664 @@
-# DevCollab – Developer Collaboration & Project Management Platform
+# DevCollab — Team Project Collaboration Platform
 
-> **MCA 3rd Semester Minor Project**  
-> A production-grade, full-stack collaborative engineering platform designed for software development cohorts and agile developer teams. Features dual-layer role-based access control (RBAC), interactive drag-and-drop Kanban task workflows, in-app peer code reviews with syntax diffs, shared code snippets, and real-time WebSocket communication.
+<p align="center">
+  <strong>Plan work, collaborate with your team, review changes, and keep engineering knowledge in one workspace.</strong><br />
+  A full-stack collaboration platform built with React, TypeScript, Express, MongoDB, and Socket.IO.
+</p>
 
----
+<p align="center">
+  <img alt="React 18" src="https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=20232A" />
+  <img alt="Vite 6" src="https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white" />
+  <img alt="Node.js 18+" src="https://img.shields.io/badge/Node.js-18%2B-339933?logo=nodedotjs&logoColor=white" />
+  <img alt="Express 4" src="https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-Server-3178C6?logo=typescript&logoColor=white" />
+  <img alt="MongoDB" src="https://img.shields.io/badge/MongoDB-Mongoose-47A248?logo=mongodb&logoColor=white" />
+  <img alt="Socket.IO" src="https://img.shields.io/badge/Socket.IO-Realtime-010101?logo=socketdotio&logoColor=white" />
+</p>
 
-## Table of Contents
-1. [Project Overview & Engineering Motivation](#1-project-overview--engineering-motivation)
-2. [High-Level Application Architecture](#2-high-level-application-architecture)
-3. [End-to-End Actual System Workflow](#3-end-to-end-actual-system-workflow)
-   - [Phase 1: User Onboarding & Secure Authentication](#phase-1-user-onboarding--secure-authentication)
-   - [Phase 2: Project Creation & Ownership Initialization](#phase-2-project-creation--ownership-initialization)
-   - [Phase 3: Team Formation & Secure Invitation Links](#phase-3-team-formation--secure-invitation-links)
-   - [Phase 4: Agile Task Lifecycle on Drag-and-Drop Kanban](#phase-4-agile-task-lifecycle-on-drag-and-drop-kanban)
-   - [Phase 5: Real-Time Discussions & Task History](#phase-5-real-time-discussions--task-history)
-   - [Phase 6: In-App Code Review & Verification Workflow](#phase-6-in-app-code-review--verification-workflow)
-   - [Phase 7: Knowledge Base & Reusable Code Snippets](#phase-7-knowledge-base--reusable-code-snippets)
-   - [Phase 8: Audit Timeline & Notification Center](#phase-8-audit-timeline--notification-center)
-   - [Phase 9: Platform Administration & Governance](#phase-9-platform-administration--governance)
-4. [How to Use DevCollab Efficiently (Best Practices)](#4-how-to-use-devcollab-efficiently-best-practices)
-5. [Role-Based Access Control (RBAC) Matrix](#5-role-based-access-control-rbac-matrix)
-6. [Database Schema & Data Models](#6-database-schema--data-models)
-7. [Security & Authentication Architecture](#7-security--authentication-architecture)
-8. [REST API Endpoint Reference](#8-rest-api-endpoint-reference)
-9. [Local Setup & Real-Time Data](#9-local-setup--real-time-data)
-10. [Create Your Account](#10-create-your-account)
-11. [Automated Test Suite Verification](#11-automated-test-suite-verification)
-12. [Project Viva & Technical Defense Guide](#12-project-viva--technical-defense-guide)
+<p align="center">
+  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white" />
+  <img alt="Vitest" src="https://img.shields.io/badge/Tests-Vitest-6E9F18?logo=vitest&logoColor=white" />
+  <img alt="License ISC" src="https://img.shields.io/badge/License-ISC-blue.svg" />
+</p>
 
 ---
 
-## 1. Project Overview & Engineering Motivation
+## Overview
 
-### The Problem
-Student engineering cohorts and fast-moving developer teams face persistent fragmentation in their tooling:
-- Task tracking is separated in bulky enterprise tools (Jira, Trello).
-- Pull request reviews are scattered across git hosting accounts.
-- Reusable scripts and environment boilerplate live in unstructured pastebins or chat channels.
-- Real-time sprint activity is not visible without manual polling or third-party webhooks.
+DevCollab is a project-based workspace for software teams. It brings together project planning, team membership, Kanban tasks, task discussions, code review requests, reusable snippets, notifications, and activity history.
 
-### The DevCollab Solution
-DevCollab integrates these functions into a unified, minimalist, Linear-inspired workspace built with modern full-stack web technologies:
-- **Centralized Workspaces:** Manage repositories, tasks, team roles, and pull reviews under isolated projects.
-- **True Database-Backed Drag & Drop:** Moving a Kanban card optimistically updates the screen and asynchronously persists status and ordering in MongoDB.
-- **In-App Peer Code Reviews:** Developers submit branch diffs and pull requests; leads review code line-by-line, add inline feedback, and issue `APPROVED` or `CHANGES_REQUESTED` verdicts before merging.
-- **Instant Team Onboarding:** Cryptographically secure 64-character invitation links allow members to join without requiring an external SMTP mail server.
-- **Real-Time WebSocket Events:** Socket.IO synchronizes task moves, discussions, code review verdicts, and notifications instantly across all connected members.
+The application is split into a browser client and an API server. The server owns authentication, authorization, validation, and database operations. MongoDB is the source of truth for application records, while Socket.IO broadcasts selected updates to connected users and project members.
 
----
+### Project highlights
 
-## 2. High-Level Application Architecture
+- Full-stack architecture with a React client and a TypeScript/Express API.
+- User registration and authentication with JWT access tokens and rotating refresh sessions.
+- Project-scoped roles and server-side access-control middleware.
+- Persistent project, task, review, comment, snippet, notification, and activity data in MongoDB.
+- Drag-and-drop Kanban workflow with database persistence and supported live updates.
+- Authenticated Socket.IO connections with personal and project rooms.
+- Zod validation, rate limiting, security headers, and API error handling.
+- Client and server test suites powered by Vitest.
 
-DevCollab follows a decoupled, three-tier client-server architecture with persistent WebSocket channels:
+## Table of contents
+
+1. [Product capabilities](#product-capabilities)
+2. [Architecture](#architecture)
+3. [End-to-end workflows](#end-to-end-workflows)
+4. [Feature details](#feature-details)
+5. [Data model](#data-model)
+6. [Roles and permissions](#roles-and-permissions)
+7. [Technology and package reference](#technology-and-package-reference)
+8. [Repository layout](#repository-layout)
+9. [Installation and local setup](#installation-and-local-setup)
+10. [Commands](#commands)
+11. [REST API reference](#rest-api-reference)
+12. [Real-time events](#real-time-events)
+13. [Security design](#security-design)
+14. [Testing and build](#testing-and-build)
+15. [Configuration and deployment considerations](#configuration-and-deployment-considerations)
+16. [Resume-ready summary](#resume-ready-summary)
+
+## Product capabilities
+
+| Capability | Description |
+| --- | --- |
+| Identity and profiles | Create an account, sign in, restore a session, update profile details, and change a password. |
+| Project workspaces | Create projects, browse a user's projects, update settings, and archive, restore, or delete a project according to permissions. |
+| Team management | Invite collaborators, share an invitation link, accept invitations, update roles, and remove members. |
+| Kanban task management | Create and assign tasks, set priority and due-date information, filter tasks, and move cards across workflow states. |
+| Task discussions | Add comments to tasks and edit or delete comments according to author and moderator permissions. |
+| Code reviews | Submit review requests with branch information and a diff, add review comments, and record approval or requested changes. |
+| Snippet library | Save, search, edit, and remove reusable code snippets within a project. |
+| Dashboard and activity | View database-backed project/task summaries and recent project activity. |
+| Notifications | Fetch notifications, mark them read, and receive supported new-notification events while connected. |
+| Platform administration | Review platform metrics and manage account active status through administrator-only routes. |
+| Live collaboration | Receive selected task, comment, review, activity, and notification events through authenticated Socket.IO rooms. |
+
+## Architecture
+
+### System context
 
 ```mermaid
-flowchart TD
-    subgraph Client["Frontend Client (React 18 + Vite + Tailwind CSS)"]
-        UI["Tailwind UI & Modals"]
-        AuthCtx["Auth Context (In-Memory Access Token)"]
-        SocketCtx["Socket Context (Authenticated WebSocket)"]
-        DND["@dnd-kit Kanban Board"]
-        Query["Axios Client (Auto-Refresh Interceptor)"]
+flowchart LR
+    Member[Team member in browser]
+    subgraph Client[React client — Vite]
+        Pages[Pages and components]
+        Auth[Auth context]
+        APIClient[Axios API client]
+        SocketClient[Socket.IO client]
     end
-
-    subgraph Gateway["Express 4 + Socket.IO Server (Node.js + TypeScript)"]
-        CORS["CORS & Cookie Parser"]
-        RateLimit["Rate Limiting & Helmet Headers"]
-        AuthMiddleware["JWT & Rotating Refresh Cookie Middleware"]
-        RBAC["Dual-Layer RBAC (Platform & Project Level)"]
-        RESTRouter["Versioned REST API (/api/v1)"]
-        SocketServer["Socket.IO Room Gateway"]
+    subgraph Server[Node.js server]
+        Express[Express REST API]
+        Middleware[Auth, validation, rate limit, RBAC]
+        SocketServer[Socket.IO server and rooms]
+        Services[Token, activity, notification services]
+        Models[Mongoose models]
     end
+    Database[(MongoDB)]
 
-    subgraph Data["Database Layer (MongoDB Atlas)"]
-        UserCol["Users & RefreshSessions"]
-        ProjCol["Projects & ProjectMembers"]
-        TaskCol["Tasks & TaskComments"]
-        ReviewCol["CodeReviews & ReviewComments"]
-        SnippetCol["CodeSnippets"]
-        AuditCol["ActivityLogs & Notifications"]
-    end
-
-    UI --> Query
-    Query -->|"HTTP (withCredentials: true)"| CORS
-    SocketCtx <-->|"WebSocket Handshake (Bearer Token)"| SocketServer
-    CORS --> RateLimit --> AuthMiddleware --> RBAC --> RESTRouter
-    RESTRouter --> UserCol
-    RESTRouter --> ProjCol
-    RESTRouter --> TaskCol
-    RESTRouter --> ReviewCol
-    RESTRouter --> SnippetCol
-    RESTRouter --> AuditCol
-    SocketServer -.->|"Room Broadcasts (user:id, project:id)"| UI
+    Member --> Pages
+    Pages --> Auth
+    Pages --> APIClient
+    APIClient -->|HTTP JSON| Express
+    Express --> Middleware
+    Middleware --> Services
+    Services --> Models
+    Models <-->|Read and write| Database
+    Pages <-->|Authenticated socket events| SocketClient
+    SocketClient <-->|WebSocket / polling| SocketServer
+    SocketServer --> Services
+    SocketServer -.->|user:id and project:id rooms| Member
 ```
 
----
-
-## 3. End-to-End Actual System Workflow
-
-Below is the complete lifecycle of how developers and team leads interact with DevCollab from first registration to shipping code:
+### Request lifecycle
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Dev as Developer
-    actor Lead as Project Lead / Owner
-    participant Web as DevCollab Client
-    participant API as Express REST API
-    participant DB as MongoDB Atlas
-    participant WS as Socket.IO Server
+    actor User
+    participant UI as React UI
+    participant API as Express API
+    participant Guard as Middleware
+    participant DB as MongoDB
+    participant WS as Socket.IO
+    participant Other as Other project clients
 
-    Note over Dev,WS: Phase 1: Onboarding & Authentication
-    Dev->>Web: Register Account (Name, Email, Password)
-    Web->>API: POST /api/v1/auth/register
-    API->>DB: Hash password (bcrypt) & Save User
-    API->>DB: Save RefreshSession (SHA-256 hash)
-    API-->>Web: 201 Created (Access Token in memory + HTTP-only Cookie)
-
-    Note over Lead,WS: Phase 2: Project & Team Setup
-    Lead->>Web: Create Project ("Core Platform", PRIVATE)
-    Web->>API: POST /api/v1/projects
-    API->>DB: Create Project + Auto-assign Lead as OWNER
-    Lead->>Web: Invite Member (developer@example.com, Role: DEVELOPER)
-    Web->>API: POST /api/v1/projects/:id/invitations
-    API->>DB: Store 64-char Invitation Token Hash
-    API-->>Web: Generate Copyable Invite Link
-
-    Note over Dev,WS: Phase 3: Invitation Acceptance
-    Dev->>Web: Opens Invite Link (/invitations/accept?token=...)
-    Web->>API: POST /api/v1/invitations/accept
-    API->>DB: Verify Token Hash, Mark ACCEPTED, Create ProjectMember
-    API->>WS: Broadcast Member Joined event
-
-    Note over Dev,WS: Phase 4 & 5: Kanban Workflow & Discussions
-    Lead->>Web: Create Task ("Implement Token Rotation", Priority: HIGH)
-    Web->>API: POST /api/v1/projects/:id/tasks (Assignee: Dev)
-    API->>DB: Insert Task document
-    API->>WS: Emit task:created to project room
-    Dev->>Web: Drag task card from "TODO" to "IN_PROGRESS"
-    Web->>API: PATCH /api/v1/tasks/:id/status (status: IN_PROGRESS)
-    API->>DB: Update task position & status
-    API->>WS: Emit task:status_updated to all members
-    Dev->>Web: Add Comment ("Added bcrypt salt verification")
-    Web->>API: POST /api/v1/tasks/:id/comments
-    API->>WS: Emit comment:new
-
-    Note over Dev,WS: Phase 6: Code Review & Verdict
-    Dev->>Web: Drag task to "IN_REVIEW" & Submit Code Review
-    Web->>API: POST /api/v1/projects/:id/reviews (diff, branches)
-    API->>DB: Store CodeReview document
-    API->>WS: Emit review:created
-    Lead->>Web: Review Code Diff & Add Line Comments
-    Lead->>Web: Issue Verdict: "APPROVE"
-    Web->>API: PATCH /api/v1/reviews/:id/status (status: APPROVED)
-    API->>WS: Emit review:status_updated
-    Dev->>Web: Drag task to "DONE" (Persistence in DB + Broadcast)
+    User->>UI: Submit an action
+    UI->>API: Send HTTP request with access token
+    API->>Guard: Parse, validate, authenticate, authorize
+    Guard->>DB: Read or write the requested records
+    DB-->>Guard: Return persisted result
+    Guard-->>API: Continue with verified request
+    API-->>UI: Return JSON response
+    opt Action has a real-time event
+      API->>WS: Emit event to user or project room
+      WS-->>Other: Deliver event to authorized connected clients
+    end
+    UI-->>User: Render current state
 ```
 
-### Phase-by-Phase Workflow Details
+The HTTP API is used for durable reads and writes. Socket.IO is an update channel for supported events; it does not replace API authorization or MongoDB persistence. A screen fetches its initial data from the API when it opens.
 
-#### Phase 1: User Onboarding & Secure Authentication
-1. **Registration:** Users register with Full Name, Email, Password, and Confirm Password. Input validation enforces standard complexity rules (minimum 8 characters, uppercase, lowercase, numbers, and symbols).
-2. **Session Generation:** Upon registration or login, the backend issues:
-   - A short-lived (15-minute) **JWT Access Token** delivered in the JSON payload, held **in memory** by the client.
-   - A long-lived (7-day) **Rotating Refresh Token** stored in a secure, `httpOnly`, `SameSite=lax` cookie.
-   - A SHA-256 hash of the refresh token stored in the `RefreshSession` collection in MongoDB.
-3. **Session Refresh:** When page refreshes occur or the access token expires, an Axios response interceptor triggers `POST /api/v1/auth/refresh`. The server validates the cookie, rotates the token hash in MongoDB, and issues a fresh access token without user disruption.
+## End-to-end workflows
 
-#### Phase 2: Project Creation & Ownership Initialization
-1. A user clicks **"+ New Project"** from the navigation bar or dashboard.
-2. The user specifies Project Name, Description, Repository URL (optional), and Visibility (`PRIVATE` or `PUBLIC`).
-3. The server generates a unique URL-friendly project slug (e.g. `core-platform-9x2`).
-4. **Automatic Ownership:** The creator is automatically inserted into `ProjectMember` with the **`OWNER`** role.
-5. An audit log (`PROJECT_CREATED`) is written to the database.
+### A. New user to active project member
 
-#### Phase 3: Team Formation & Secure Invitation Links
-1. The project owner or maintainer navigates to **Team Management** (`/projects/:id/team`).
-2. They enter an email address and select an initial role (`DEVELOPER`, `MAINTAINER`, `VIEWER`, or `OWNER`).
-3. The server creates a cryptographically secure 64-character token, hashes it with SHA-256, and stores it with a 7-day expiration.
-4. **Instant Link Copying:** An invitation link (`http://localhost:5173/invitations/accept?token=...`) is generated immediately on screen. The lead can copy and send this link directly to collaborators via Discord, Slack, or email without requiring an SMTP service.
-5. If the invitee is already registered in the system, an in-app notification is automatically dispatched to their account.
-6. When the recipient opens the link and clicks **"Accept & Join"**, the system checks their identity, verifies token expiration, creates their membership, and redirects them to the project workspace.
+```mermaid
+flowchart TD
+    A[Open DevCollab] --> B[Register with name, email, password]
+    B --> C[Server validates and hashes password]
+    C --> D[User and refresh session saved in MongoDB]
+    D --> E[Access token returned; refresh cookie set]
+    E --> F[Create project]
+    F --> G[Project and OWNER membership saved]
+    G --> H[Invite collaborator by email and role]
+    H --> I[Copy and share invitation URL]
+    I --> J[Invitee signs in or creates an account]
+    J --> K[Invitee accepts invitation]
+    K --> L[Server verifies token and expiration]
+    L --> M[Project membership saved]
+```
 
-#### Phase 4: Agile Task Lifecycle on Drag-and-Drop Kanban
-1. Members view the Kanban board (`/projects/:id/board`) divided into 4 standard columns:
-   - **`TO DO`**
-   - **`IN PROGRESS`**
-   - **`IN REVIEW`**
-   - **`DONE`**
-2. Clicking **"+ Add Task"** on any column launches the creation modal with fields for Title, Description, Priority (`LOW`, `MEDIUM`, `HIGH`, `URGENT`), Assignee, Due Date, and Labels.
-3. **Drag-and-Drop Operation:** When a user drags a task card between columns:
-   - `@dnd-kit` fires an optimistic reorder on the client.
-   - An asynchronous `PATCH /api/v1/tasks/:id/status` request is dispatched to the backend.
-   - MongoDB updates the task status, position ordering, and `updatedAt` timestamp.
-   - If the request fails, the client rolls back the card to its original column gracefully.
-   - Socket.IO broadcasts `task:status_updated` to all active members viewing the project.
+1. A person submits the registration form. Client and server validation check the input. The server checks for a duplicate email, hashes the password with bcrypt, and creates the user record.
+2. The server creates a refresh session and returns an access token. The browser stores the access token in memory; the refresh token is delivered as an HTTP-only cookie.
+3. The new user signs in to the workspace and creates a project. The server saves the project and automatically makes its creator the project owner.
+4. An authorized project member creates an invitation by entering an email and selecting a project role. The server generates a random token, stores its hash and expiration, and returns a shareable link.
+5. The invitation link is delivered manually by the inviter. The invitee must be authenticated to accept it. The server checks the invitation and creates a project membership.
 
-#### Phase 5: Real-Time Discussions & Task History
-1. Clicking any card opens the **Task Detail Drawer**.
-2. Members can edit the task description, reassign developers, or adjust priority.
-3. The integrated discussion thread allows developers to post progress updates.
-4. Authors can edit or delete their own comments. Project owners and maintainers can moderate inappropriate comments.
-5. Any comment added immediately triggers a `comment:new` WebSocket event, rendering the message on teammates' open drawers without manual refreshing.
+### B. Session restore and refresh
 
-#### Phase 6: In-App Code Review & Verification Workflow
-1. Before marking completed features as `DONE`, developers submit code for review under **Code Reviews** (`/projects/:id/reviews`).
-2. The developer provides:
-   - Review Title and Summary of Changes.
-   - Source Branch (e.g. `feat/auth-rotation`) and Target Branch (e.g. `main`).
-   - Repository Pull Request link (optional).
-   - Code Diff or Snippet text.
-   - Designated Reviewer (optional).
-3. Reviewers open the review detail view (`/reviews/:reviewId`) to inspect the diff in a dark, syntax-highlighted editor block.
-4. Reviewers leave line-specific feedback by specifying file paths and line numbers.
-5. **Review Verdict:** Leads or assigned reviewers select:
-   - **`Approve Changes` (`APPROVED`)**: Confirms code quality and permits merging into `main`.
-   - **`Request Changes` (`CHANGES_REQUESTED`)**: Flags bugs, styling issues, or security flaws for the author to resolve.
-6. The status change is persisted in MongoDB and triggers an instant notification to the author.
+```mermaid
+sequenceDiagram
+    actor User
+    participant Browser
+    participant API as Express API
+    participant DB as MongoDB
 
-#### Phase 7: Knowledge Base & Reusable Code Snippets
-1. Teams share recurring algorithms, configurations, and boilerplate under **Code Snippets** (`/projects/:id/snippets`).
-2. Snippets are categorized by language (`JavaScript`, `TypeScript`, `Python`, `Java`, `C/C++`, `HTML/CSS`, `SQL`, `Bash`, `JSON`).
-3. Developers can search snippets by title, content, or programming language.
-4. Clicking the **Copy** button copies the exact source code to the system clipboard with visual confirmation.
+    User->>Browser: Open or reload application
+    Browser->>API: POST /api/v1/auth/refresh with cookie
+    API->>DB: Validate hashed refresh session
+    API->>DB: Rotate stored session hash
+    API-->>Browser: New access token and user information
+    Browser->>API: Later request with Bearer access token
+    API->>API: Verify JWT and load active user
+    API-->>Browser: Authorized response
+```
 
-#### Phase 8: Audit Timeline & Notification Center
-1. Every critical project action generates an immutable `ActivityLog` record in MongoDB.
-2. The user dashboard displays a live activity feed showing who created tasks, updated statuses, approved code, or joined the team.
-3. The top navigation bar houses the real-time **Notification Bell** with unread count badges.
-4. Clicking notifications navigates directly to the relevant resource (project, task, or code review).
+The access JWT is short-lived (15 minutes). The refresh cookie is configured for seven days. Refresh tokens are stored as SHA-256 hashes and rotated when refreshed. Logout revokes the refresh session.
 
-#### Phase 9: Platform Administration & Governance
-1. Platform administrators access the dedicated **Admin Portal** (`/admin`).
-2. Administrators monitor platform-wide metrics: total registered users, active vs. suspended accounts, active workspaces, and task completion percentages.
-3. Administrators can search users and suspend or reactivate accounts in real time.
+### C. Task and discussion workflow
 
----
+```mermaid
+sequenceDiagram
+    actor Developer
+    participant Board as Kanban board
+    participant API as Task API
+    participant DB as MongoDB
+    participant Room as Project Socket.IO room
+    actor Teammate
 
-## 4. How to Use DevCollab Efficiently (Best Practices)
+    Developer->>Board: Create task and choose details
+    Board->>API: POST /projects/:projectId/tasks
+    API->>DB: Save task and activity
+    API-->>Room: task:created
+    Developer->>Board: Drag task to another column
+    Board->>Board: Optimistically update the card
+    Board->>API: PATCH /tasks/:taskId/status
+    API->>DB: Persist status and order
+    API-->>Room: task:status_updated
+    Room-->>Teammate: Update connected board
+    Developer->>Board: Add task comment
+    Board->>API: POST /tasks/:taskId/comments
+    API->>DB: Save comment
+    API-->>Room: comment:new
+    Room-->>Teammate: Show comment without manual refresh
+```
 
-To maximize team velocity and maintain clean development standards, follow these recommended practices:
+If a status update fails, the board can revert its optimistic state. The server remains responsible for validating permissions and saving the final state.
 
-### 1. Project Organization & Roles
-- **Appoint a Maintainer:** Have the project owner delegate day-to-day task triage to a `MAINTAINER`. Maintainers can invite developers and review code without having permissions to delete or archive the project.
-- **Enforce Role Least Privilege:** Assign junior developers or guest evaluators the `DEVELOPER` or `VIEWER` role to prevent unauthorized changes to project settings.
+### D. Code review workflow
 
-### 2. Kanban Sprint Flow
-- **Keep WIP (Work In Progress) Low:** Limit cards in `IN_PROGRESS` per developer to 2 tasks to prevent multitasking bottlenecks.
-- **Use Priority Flags Wisely:** Reserve `URGENT` for blocking bugs or critical security fixes. Use `MEDIUM` as the default for sprint features.
-- **Use Task Labels:** Tag tasks with modular labels (e.g. `frontend`, `backend`, `auth`, `api`) to allow quick filtering on large project boards.
+1. A project member creates a review request with a title, description, source and target branches, optional pull request URL, and a diff.
+2. The server validates and saves the review. The project can receive a `review:created` event.
+3. A reviewer opens the review, reads the submitted changes, and can add feedback tied to a file and optional line number.
+4. An authorized reviewer sets the status to `APPROVED` or `CHANGES_REQUESTED` and can add a verdict note.
+5. The server stores the status and creates relevant notification/activity records; supported review and notification events are sent to connected clients.
 
-### 3. Code Review Discipline
-- **Small, Focused Diffs:** Submit review requests for individual features or bug fixes rather than multi-week code dumps.
-- **Clear Branch Naming:** Follow standard branch conventions:
-  - `feat/<feature-name>` (e.g. `feat/drag-drop-kanban`)
-  - `fix/<bug-name>` (e.g. `fix/cookie-samesite-policy`)
-  - `refactor/<module>` (e.g. `refactor/token-service`)
-- **Use Verdict Notes:** When requesting changes, specify actionable feedback in the verdict note so the developer knows exactly what to revise.
+DevCollab records review information; it does not merge a pull request into an external Git hosting service.
 
-### 4. Code Snippet Cataloging
-- **Centralize Setup Boilerplate:** Store complex Docker configs, database connection helpers, or regex validators in the project snippets section so new team members can copy them in one click.
+### E. Snippet, notification, and activity workflows
 
----
+- **Snippets:** a project member submits a title, language, description, and code; the server saves the snippet. Members can list/search snippets and update or remove them with appropriate access.
+- **Notifications:** application services save user-targeted notifications. The client fetches them over HTTP; a new-notification event can arrive through the user's socket room. Read state is updated through API routes.
+- **Activity:** selected operations write an activity record. The dashboard queries recent records for projects the user belongs to; project activity events can also be broadcast.
 
-## 5. Role-Based Access Control (RBAC) Matrix
+## Feature details
 
-| Capability / Action | Platform ADMIN | Project OWNER | Project MAINTAINER | Project DEVELOPER | Project VIEWER |
-|---|:---:|:---:|:---:|:---:|:---:|
-| **Access Admin Dashboard** | ✅ | ❌ | ❌ | ❌ | ❌ |
-| **Suspend / Activate Users** | ✅ | ❌ | ❌ | ❌ | ❌ |
-| **Delete / Archive Project** | ✅ | ✅ | ❌ | ❌ | ❌ |
-| **Change Project Settings** | ✅ | ✅ | ✅ | ❌ | ❌ |
-| **Invite New Members** | ✅ | ✅ | ✅ | ❌ | ❌ |
-| **Change Member Roles** | ✅ | ✅ | ❌ | ❌ | ❌ |
-| **Remove Members** | ✅ | ✅ | ❌ | ❌ | ❌ |
-| **Create Tasks** | ✅ | ✅ | ✅ | ✅ | ❌ |
-| **Update Task Status / Drag & Drop** | ✅ | ✅ | ✅ | ✅ | ❌ |
-| **Delete Tasks** | ✅ | ✅ | ✅ | Reporter Only | ❌ |
-| **Post Task Comments** | ✅ | ✅ | ✅ | ✅ | ❌ |
-| **Delete Any Comment (Moderate)** | ✅ | ✅ | ✅ | Author Only | ❌ |
-| **Submit Code Review Request** | ✅ | ✅ | ✅ | ✅ | ❌ |
-| **Approve / Request Changes (Verdict)**| ✅ | ✅ | ✅ | If Assigned | ❌ |
-| **Create Code Snippets** | ✅ | ✅ | ✅ | ✅ | ❌ |
-| **View Project Resources (Read-Only)** | ✅ | ✅ | ✅ | ✅ | ✅ |
+### Authentication and account
 
----
+- Registration and login forms use client-side Zod schemas and server-side request validation.
+- Duplicate email addresses are rejected by the registration flow and MongoDB's unique email index.
+- Passwords are hashed; plain text passwords are not stored.
+- Profile, password-change, logout, and session-refresh endpoints are provided.
+- Admin status is not assigned by public registration.
 
-## 6. Database Schema & Data Models
+### Projects and team membership
 
-DevCollab utilizes MongoDB Atlas via Mongoose with strict schema validation, compound indexes, and referential constraints:
+- Project creation associates the creator as `OWNER`.
+- Project visibility, repository metadata, archive/unarchive lifecycle, and membership are represented in the data model and API.
+- Invitation records have a role, status, token hash, and expiration.
+- A unique compound index on project/user membership prevents duplicate memberships.
+- Team actions are guarded by server-side project-role middleware.
+
+### Kanban and tasks
+
+- Task statuses are `TODO`, `IN_PROGRESS`, `IN_REVIEW`, and `DONE`.
+- Tasks support descriptions, priority, labels, assignees, due dates, and ordering fields according to the task schema and validation rules.
+- Board movement persists through a status endpoint and emits supported project events.
+- Task discussions are separate comment records.
+
+### Reviews and reusable snippets
+
+- Reviews store review metadata, status, author/reviewer references, branch information, and submitted diff content.
+- Review comments can include a file path and line number.
+- Snippets are stored per project with language and searchable content fields.
+
+### Dashboard and administration
+
+- Dashboard summaries are queried from the signed-in user's memberships, projects, tasks, reviews, notifications, and activities.
+- Admin routes provide global user listing, dashboard metrics, and account activation status management.
+- Platform administration is distinct from project roles.
+
+## Data model
 
 ```mermaid
 erDiagram
-    User ||--o{ RefreshSession : "owns sessions"
-    User ||--o{ Project : "creates/owns"
-    User ||--o{ ProjectMember : "participates in"
-    User ||--o{ Task : "assigned/reported"
-    User ||--o{ TaskComment : "authors"
-    User ||--o{ CodeReview : "requests/reviews"
-    User ||--o{ ReviewComment : "leaves feedback"
-    User ||--o{ CodeSnippet : "shares"
-    User ||--o{ Notification : "receives"
-    User ||--o{ ActivityLog : "triggers"
-
-    Project ||--|{ ProjectMember : "has members"
-    Project ||--o{ Invitation : "pending invites"
-    Project ||--o{ Task : "contains tasks"
-    Project ||--o{ CodeReview : "contains reviews"
-    Project ||--o{ CodeSnippet : "contains snippets"
-    Project ||--o{ ActivityLog : "audit timeline"
-
-    Task ||--o{ TaskComment : "has discussions"
-    Task ||--o{ CodeReview : "related PR"
-    CodeReview ||--o{ ReviewComment : "inline comments"
+    USER ||--o{ REFRESH_SESSION : owns
+    USER ||--o{ PROJECT_MEMBER : joins
+    USER ||--o{ TASK : assigned_or_reports
+    USER ||--o{ TASK_COMMENT : writes
+    USER ||--o{ CODE_REVIEW : authors_or_reviews
+    USER ||--o{ NOTIFICATION : receives
+    USER ||--o{ ACTIVITY_LOG : triggers
+    PROJECT ||--o{ PROJECT_MEMBER : has
+    PROJECT ||--o{ INVITATION : offers
+    PROJECT ||--o{ TASK : contains
+    PROJECT ||--o{ CODE_REVIEW : contains
+    PROJECT ||--o{ CODE_SNIPPET : contains
+    PROJECT ||--o{ ACTIVITY_LOG : records
+    TASK ||--o{ TASK_COMMENT : has
+    CODE_REVIEW ||--o{ REVIEW_COMMENT : has
 ```
 
-### Detailed Collection Specifications
-1. **`User`**: Account identity, bcrypt password hash (`select: false`), bio, skills, profile URLs, platform role (`USER` | `ADMIN`), and active status (`isActive`).
-2. **`RefreshSession`**: Tracks active login sessions with SHA-256 hashed refresh tokens. Equipped with a MongoDB **TTL Index** on `expiresAt` that automatically purges expired sessions without manual cron jobs.
-3. **`Project`**: Core project entity with unique URL slug, repository link, visibility (`PRIVATE` | `PUBLIC`), status (`ACTIVE`, `ARCHIVED`, `COMPLETED`), and owner reference.
-4. **`ProjectMember`**: Mapping collection with a compound unique index on `{ projectId: 1, userId: 1 }` to guarantee no duplicate memberships.
-5. **`Invitation`**: Secure invitation records with 64-char token hashes, role assignment, expiration timestamp (7 days), and status (`PENDING`, `ACCEPTED`, `REVOKED`, `EXPIRED`).
-6. **`Task`**: Workflow tasks with compound index `{ projectId: 1, status: 1, position: 1 }`, status enum (`TODO`, `IN_PROGRESS`, `IN_REVIEW`, `DONE`), priority enum (`LOW`, `MEDIUM`, `HIGH`, `URGENT`), and assignee reference.
-7. **`TaskComment`**: Discussions associated with a specific task, referencing author and timestamp.
-8. **`CodeReview`**: Peer reviews storing git diffs, branch references, review status (`PENDING`, `APPROVED`, `CHANGES_REQUESTED`), and assigned reviewers.
-9. **`ReviewComment`**: Line-by-line feedback linking to a code review with optional file path and line number.
-10. **`CodeSnippet`**: Source code blocks indexed by language and title.
-11. **`Notification`**: Targeted user alerts with read states, notification types, and navigation targets.
-12. **`ActivityLog`**: Immutable server-generated audit records storing actor ID, action type, entity type, and metadata.
+| MongoDB collection/model | Responsibility |
+| --- | --- |
+| `User` | Identity, email, password hash, profile fields, platform role, and active state. |
+| `RefreshSession` | Hashed refresh token, user reference, and expiry (TTL index). |
+| `Project` | Workspace information, visibility, status, repository metadata, and owner. |
+| `ProjectMember` | Project/user association and project role; compound unique index. |
+| `Invitation` | Target email, project, assigned role, hashed token, expiry, and acceptance state. |
+| `Task` | Work item, status, priority, assignee/reporter, labels, due date, and order. |
+| `TaskComment` | Discussion item attached to a task. |
+| `CodeReview` | Review request, code diff, branch details, author/reviewer, and status. |
+| `ReviewComment` | Feedback attached to a code review, optionally by file and line. |
+| `CodeSnippet` | Project-scoped reusable source code and metadata. |
+| `Notification` | User-targeted message, related resource, and read state. |
+| `ActivityLog` | Selected project actions and actor/resource references. |
 
----
+Mongoose schemas define field validation, defaults, timestamps, and indexes. Relations are stored as MongoDB references and populated where needed by API reads.
 
-## 7. Security & Authentication Architecture
+## Roles and permissions
 
-DevCollab enforces defence-in-depth security across every layer:
+DevCollab uses a **platform role** and a separate **project role**. The server checks these roles in middleware and controller logic on protected operations.
+
+| Role | Scope | Typical access |
+| --- | --- | --- |
+| `USER` | Platform | Standard registered account. |
+| `ADMIN` | Platform | Platform dashboard, user listing, and account status management; administrative project oversight is supported in project authorization. |
+| `OWNER` | One project | Full project ownership, member/role management, archive and delete actions. |
+| `MAINTAINER` | One project | Project maintenance, invitation management, and review/team capabilities allowed by route policy. |
+| `DEVELOPER` | One project | Work on tasks, comments, reviews, and snippets. |
+| `VIEWER` | One project | Read project resources without standard write actions. |
+
+Project creation makes the creator an `OWNER`. Exact minimum roles differ by operation and are enforced in the server routes. The role hierarchy used by project middleware is `OWNER` > `MAINTAINER` > `DEVELOPER` > `VIEWER`.
+
+## Technology and package reference
+
+### Languages, frameworks, and platform
+
+| Technology | Use |
+| --- | --- |
+| JavaScript + JSX | React client implementation. |
+| TypeScript | Typed API server implementation. |
+| React 18 | Client UI component model. |
+| Node.js | Runtime for the server and build tools. |
+| Express 4 | API framework and middleware pipeline. |
+| MongoDB | Persistent database. |
+| Mongoose | Schemas, indexes, and database access. |
+| Vite | Client development server, proxy, and production bundler. |
+| Tailwind CSS | Utility-first client styling. |
+| Socket.IO | Authenticated real-time server and client communication. |
+| Vitest | Client and server test runner. |
+
+### Client runtime dependencies
+
+| Package | Purpose |
+| --- | --- |
+| `react`, `react-dom` | Build and mount the user interface. |
+| `react-router-dom` | Client-side routes and navigation. |
+| `axios` | REST API requests and interceptors. |
+| `@tanstack/react-query` | Query client and server-state integration foundation. |
+| `react-hook-form` | Manage form values and submission. |
+| `@hookform/resolvers` | Connect form libraries to schema validation. |
+| `zod` | Define and validate client form schemas. |
+| `@dnd-kit/core` | Drag-and-drop interactions. |
+| `@dnd-kit/sortable` | Sortable task card behavior. |
+| `@dnd-kit/utilities` | Utilities for drag-and-drop transforms. |
+| `socket.io-client` | Connect to authenticated Socket.IO server. |
+| `lucide-react` | UI icon components. |
+| `recharts` | Dashboard data visualizations. |
+
+### Client development dependencies
+
+| Package | Purpose |
+| --- | --- |
+| `vite` | Development server and client build command. |
+| `@vitejs/plugin-react` | React integration for Vite. |
+| `tailwindcss` | Generate utility CSS classes. |
+| `postcss` | CSS transformation pipeline. |
+| `autoprefixer` | Add browser vendor prefixes to generated CSS. |
+| `vitest` | Run client tests. |
+| `jsdom` | Browser-like DOM in tests. |
+| `@testing-library/react` | Render and interact with React components in tests. |
+| `@testing-library/jest-dom` | DOM-focused test assertions. |
+| `@types/react`, `@types/react-dom` | Type declarations for React packages. |
+
+### Server runtime dependencies
+
+| Package | Purpose |
+| --- | --- |
+| `express` | HTTP API framework. |
+| `mongoose` | MongoDB models and connection. |
+| `socket.io` | WebSocket-based live collaboration layer. |
+| `bcryptjs` | Hash and verify passwords. |
+| `jsonwebtoken` | Sign and verify access tokens. |
+| `cookie-parser` | Read refresh-token cookies. |
+| `cors` | Configure allowed browser origins and credentials. |
+| `helmet` | Set common HTTP security headers. |
+| `express-rate-limit` | Limit general API and authentication request rates. |
+| `zod` | Validate API request bodies and parameters. |
+| `dotenv` | Load environment variables from `.env`. |
+| `winston` | Structured server logging. |
+| `multer` | Multipart upload middleware dependency; file-upload product flows are not currently documented as a user feature. |
+
+### Server development dependencies
+
+| Package | Purpose |
+| --- | --- |
+| `typescript` | TypeScript compiler. |
+| `tsx` | Execute TypeScript server source in development and utility scripts. |
+| `vitest` | Server test runner. |
+| `supertest` | Make HTTP requests in API tests. |
+| `@types/node` | Node.js type declarations. |
+| `@types/express` | Express type declarations. |
+| `@types/jsonwebtoken` | JWT type declarations. |
+| `@types/cookie-parser` | Cookie parser type declarations. |
+| `@types/cors` | CORS type declarations. |
+| `@types/bcryptjs` | bcryptjs type declarations. |
+| `@types/multer` | Multer type declarations. |
+| `@types/supertest` | Supertest type declarations. |
+
+The root `package.json` contains convenience scripts for installing, starting, building, testing, and cleaning the separate client and server packages.
+
+## Repository layout
 
 ```text
-[ Browser / React App ]
-      │
-      ├── Memory: Short-Lived JWT Access Token (15 min)
-      └── HTTP-Only Secure Cookie: Rotating Refresh Token (7 days)
-            │
-            ▼ (HTTPS / TLS)
-[ Express API Gateway ]
-      ├── Helmet Security Headers
-      ├── Express Rate Limiting (Brute-force protection on /auth)
-      ├── CORS Whitelist (Only authorized client origin allowed)
-      ├── Zod Request Schema Validation
-      ├── JWT Verification & User Status Verification
-      └── Dual-Layer RBAC Authorization Middleware
-            │
-            ▼
-[ MongoDB Database ]
-      ├── Bcrypt Password Hashing (12 salt rounds)
-      ├── SHA-256 Hashed Refresh Tokens (Secrets never stored in plain text)
-      └── TTL Purge Indexes
+DevCollab/
+├── client/
+│   ├── public/                 # Static public assets
+│   └── src/
+│       ├── components/         # Shared UI and create/edit dialogs
+│       ├── contexts/           # Authentication, socket, and toast contexts
+│       ├── layouts/            # Auth and signed-in application shells
+│       ├── pages/              # Route-level screens
+│       ├── routes/             # Protected and administrator route guards
+│       ├── services/           # Axios API client and interceptors
+│       └── tests/              # Client tests
+├── server/
+│   └── src/
+│       ├── config/             # Database, environment, and logger setup
+│       ├── controllers/        # API handlers and application operations
+│       ├── middleware/         # Auth, RBAC, validation, limits, errors
+│       ├── models/             # Mongoose schemas and models
+│       ├── routes/             # API route definitions
+│       ├── scripts/            # Database maintenance utility
+│       ├── services/           # Tokens, notifications, activity logging
+│       ├── socket/             # Socket.IO server and room broadcasts
+│       ├── tests/              # Server tests
+│       ├── types/              # Shared server-side types
+│       ├── utils/              # API response and error utilities
+│       └── validators/         # Zod request schemas
+├── package.json                # Root scripts
+└── README.md
 ```
 
-### Key Security Implementations
-- **No Plain-Text Secrets:** Passwords hashed with bcrypt (salt rounds = 12). Refresh tokens and invitation tokens are hashed with SHA-256 before storage in MongoDB.
-- **In-Memory Access Tokens:** Access tokens are stored strictly in JavaScript runtime memory on the frontend—never in `localStorage` or `sessionStorage`—eliminating persistent token theft via Cross-Site Scripting (XSS).
-- **HTTP-Only Cookies:** Refresh tokens are delivered via `httpOnly`, `Secure` (in production), `SameSite=lax` cookies inaccessible to malicious client scripts.
-- **Refresh Token Rotation & Revocation:** Every call to `/api/v1/auth/refresh` invalidates the old refresh token session and generates a new one. Logging out immediately revokes the active session in the database.
-- **Rate Limiting:** Authentication routes are guarded with `express-rate-limit` to prevent brute-force credential stuffing.
-- **Sanitized Error Responses:** Centralized error-handling middleware catches validation errors and database exceptions without leaking stack traces or connection strings in production.
-
----
-
-## 8. REST API Endpoint Reference
-
-All endpoints are versioned under `/api/v1`.
-
-### Authentication (`/api/v1/auth`)
-| Method | Endpoint | Description | Access |
-|---|---|---|---|
-| `POST` | `/api/v1/auth/register` | Register new user account | Public |
-| `POST` | `/api/v1/auth/login` | Authenticate with email/password | Public |
-| `POST` | `/api/v1/auth/refresh` | Rotate refresh token and get new access token | Cookie Required |
-| `POST` | `/api/v1/auth/logout` | Revoke refresh session and clear cookie | Authenticated |
-| `GET` | `/api/v1/auth/me` | Fetch authenticated user profile | Authenticated |
-| `POST` | `/api/v1/auth/change-password` | Update account password | Authenticated |
-
-### Projects & Team (`/api/v1`)
-| Method | Endpoint | Description | Access |
-|---|---|---|---|
-| `POST` | `/api/v1/projects` | Create a new project (auto-assigned as OWNER) | Authenticated |
-| `GET` | `/api/v1/projects` | List projects user belongs to | Authenticated |
-| `GET` | `/api/v1/projects/:projectId` | Fetch project details and resource counts | Member / Admin |
-| `PATCH` | `/api/v1/projects/:projectId` | Update project details | Maintainer+ |
-| `POST` | `/api/v1/projects/:projectId/archive` | Archive project | Owner |
-| `POST` | `/api/v1/projects/:projectId/unarchive` | Unarchive / restore project to active | Owner |
-| `DELETE` | `/api/v1/projects/:projectId` | Cascade delete project and associated data | Owner |
-| `GET` | `/api/v1/projects/:projectId/members` | List project members and roles | Member / Admin |
-| `POST` | `/api/v1/projects/:projectId/invitations` | Generate secure invitation link | Maintainer+ |
-| `GET` | `/api/v1/projects/:projectId/invitations` | List pending invitations | Maintainer+ |
-| `POST` | `/api/v1/invitations/accept` | Accept invitation using secure token | Authenticated |
-| `DELETE` | `/api/v1/projects/:projectId/invitations/:id` | Revoke a pending invitation | Maintainer+ |
-| `PATCH` | `/api/v1/projects/:projectId/members/:id` | Update member role | Owner |
-| `DELETE` | `/api/v1/projects/:projectId/members/:id` | Remove member from project | Owner |
-
-### Tasks & Kanban Board (`/api/v1`)
-| Method | Endpoint | Description | Access |
-|---|---|---|---|
-| `POST` | `/api/v1/projects/:projectId/tasks` | Create new task in a Kanban column | Developer+ |
-| `GET` | `/api/v1/projects/:projectId/tasks` | List project tasks with filters | Member / Admin |
-| `GET` | `/api/v1/tasks/:taskId` | Fetch task details with assignee & reporter | Member / Admin |
-| `PATCH` | `/api/v1/tasks/:taskId` | Update title, description, assignee, priority | Developer+ |
-| `PATCH` | `/api/v1/tasks/:taskId/status` | Persist Kanban drag-and-drop column move | Developer+ |
-| `DELETE` | `/api/v1/tasks/:taskId` | Delete task | Maintainer / Reporter |
-| `GET` | `/api/v1/tasks/:taskId/comments` | Fetch discussion comments | Member / Admin |
-| `POST` | `/api/v1/tasks/:taskId/comments` | Post comment and emit WebSocket event | Developer+ |
-| `PATCH` | `/api/v1/comments/:commentId` | Edit comment content | Author Only |
-| `DELETE` | `/api/v1/comments/:commentId` | Delete comment | Author / Maintainer |
-
-### Code Reviews (`/api/v1`)
-| Method | Endpoint | Description | Access |
-|---|---|---|---|
-| `POST` | `/api/v1/projects/:projectId/reviews` | Submit code review request with diff | Developer+ |
-| `GET` | `/api/v1/projects/:projectId/reviews` | List code reviews with status filter | Member / Admin |
-| `GET` | `/api/v1/reviews/:reviewId` | Fetch review details and inline comments | Member / Admin |
-| `PATCH` | `/api/v1/reviews/:reviewId` | Edit review request details | Author Only |
-| `PATCH` | `/api/v1/reviews/:reviewId/status` | Issue review verdict (APPROVED / CHANGES_REQUESTED) | Reviewer / Maintainer |
-| `POST` | `/api/v1/reviews/:reviewId/comments` | Add line-by-line review comments | Developer+ |
-
-### Code Snippets (`/api/v1`)
-| Method | Endpoint | Description | Access |
-|---|---|---|---|
-| `POST` | `/api/v1/projects/:projectId/snippets` | Save new code snippet | Developer+ |
-| `GET` | `/api/v1/projects/:projectId/snippets` | Search snippets by title or language | Member / Admin |
-| `GET` | `/api/v1/snippets/:snippetId` | Fetch code snippet details | Member / Admin |
-| `PATCH` | `/api/v1/snippets/:snippetId` | Update snippet code or language | Author Only |
-| `DELETE` | `/api/v1/snippets/:snippetId` | Delete snippet | Author / Maintainer |
-
-### Notifications & Dashboard (`/api/v1`)
-| Method | Endpoint | Description | Access |
-|---|---|---|---|
-| `GET` | `/api/v1/notifications` | Fetch user notifications and unread count | Authenticated |
-| `PATCH` | `/api/v1/notifications/:id/read` | Mark single notification as read | Authenticated |
-| `PATCH` | `/api/v1/notifications/read-all` | Mark all notifications as read | Authenticated |
-| `GET` | `/api/v1/dashboard/overview` | Fetch user project metrics & activity feed | Authenticated |
-| `GET` | `/api/v1/dashboard/analytics` | Fetch priority breakdown & distribution | Authenticated |
-
-### Platform Administration (`/api/v1/admin`)
-| Method | Endpoint | Description | Access |
-|---|---|---|---|
-| `GET` | `/api/v1/admin/dashboard` | Fetch global platform metrics | Platform ADMIN |
-| `GET` | `/api/v1/admin/users` | List, search, and filter all registered users | Platform ADMIN |
-| `PATCH` | `/api/v1/admin/users/:userId/status` | Suspend or activate user account | Platform ADMIN |
-
----
-
-## 9. Local Setup & Real-Time Data
+## Installation and local setup
 
 ### Prerequisites
-- **Node.js:** v18.0.0 or higher (v20+ recommended)
-- **npm:** v9.0.0 or higher
-- **MongoDB:** MongoDB Atlas cluster or local MongoDB instance
 
-### Step 1: Install Dependencies
-Install dependencies for both client and server from the root directory:
+- Node.js 18 or newer (Node.js 20+ recommended)
+- npm
+- MongoDB running locally or an Atlas connection string
+
+### 1. Install dependencies
+
+Run from the repository root:
+
 ```bash
 npm run install:all
 ```
-*(Or navigate into `server` and `client` individually and run `npm install`)*
 
-### Step 2: Configure Environment Variables
-The application reads its environment configuration from `server/.env`. Create that file and configure your MongoDB connection and application secrets:
+This installs dependencies in `server/` and `client/`.
+
+### 2. Configure environment variables
+
+Create `server/.env`:
 
 ```env
 PORT=5000
 NODE_ENV=development
 MONGODB_URI=mongodb://127.0.0.1:27017/devcollab
-JWT_ACCESS_SECRET=<long-random-secret>
-JWT_REFRESH_SECRET=<different-long-random-secret>
+JWT_ACCESS_SECRET=replace-with-a-long-random-secret
+JWT_REFRESH_SECRET=replace-with-a-different-long-random-secret
 CLIENT_URL=http://localhost:5173
 ```
 
-For MongoDB Atlas, replace the local URI with your cluster connection string. Keep `.env` private and do not commit real credentials.
+For MongoDB Atlas, replace `MONGODB_URI` with your own connection string. Do not commit real database credentials or secrets. `server/src/config/env.ts` also defines optional cookie-domain, SMTP, and Cloudinary settings; configure integrations only if the corresponding feature is being used. Do not use development fallback secrets for a shared or deployed environment.
 
-### Step 3: Start with an Empty Database
-There is no demo-data seed step. The app creates records as people use it: registration creates a persisted user, creating a project creates its owner membership, and project forms create tasks, reviews, snippets, comments, and invitations in MongoDB. Changes such as task updates and comments are broadcast to connected project members with Socket.IO.
+### 3. Start MongoDB
 
-Use the **Create an account** page to register the first user. New registrations get the regular `USER` platform role; platform admin privileges are not granted through public signup. Sign in with that account, create a project, then invite collaborators from its Team page.
+Start your local MongoDB service or make sure the configured Atlas cluster is reachable by the server. The server connects to the database during startup and exits if it cannot connect.
 
-### Step 4: Run the Application
-Open two terminal windows:
+### 4. Start the backend
 
-**Terminal 1: Start Backend Server (Port 5000)**
+In terminal one, from the project root:
+
 ```bash
-cd server
-npm run dev
+npm run server:dev
 ```
 
-**Terminal 2: Start Frontend Client (Port 5173)**
+The API listens on port `5000` by default and is available under `/api/v1`.
+
+### 5. Start the frontend
+
+In terminal two, from the project root:
+
 ```bash
-cd client
-npm run dev
+npm run client:dev
 ```
 
-Open your browser and visit **`http://localhost:5173`**.
+Open [http://localhost:5173](http://localhost:5173). Vite proxies `/api` and `/socket.io` to `http://localhost:5000` during local development.
 
----
+### 6. Create real workspace data
 
-## 10. Create Your Account
+There is no required seed step and no pre-seeded demo account. Register from the app, create a project, and add team members, tasks, reviews, comments, and snippets through the UI. Those records are saved to the MongoDB database configured for the server.
 
-There are no pre-seeded users or demo credentials. Each person creates their own account through **Create an account**. User records and all workspace data are saved to the MongoDB database configured for the server. To collaborate, a project owner can invite a teammate by email; the invited person can register and accept the invitation to join the project.
+## Commands
 
----
+Run these from the repository root:
 
-## 11. Automated Test Suite Verification
+| Command | Result |
+| --- | --- |
+| `npm run install:all` | Install server and client dependencies. |
+| `npm run server:dev` | Run the TypeScript server in watch mode. |
+| `npm run client:dev` | Run the Vite development server. |
+| `npm run server:build` | Compile the server with TypeScript. |
+| `npm run client:build` | Build the client bundle. |
+| `npm run build` | Build server and client. |
+| `npm run server:test` | Run server tests with Vitest. |
+| `npm run client:test` | Run client tests with Vitest. |
+| `npm run test` | Run server and client test scripts. |
+| `npm run server:clean` | **Destructive:** delete all records from the configured MongoDB database. Use only when you intend to erase that database. |
 
-DevCollab includes automated test suites covering backend integration boundaries and frontend form validation:
+## REST API reference
 
-### Backend Integration Tests (Vitest + Supertest)
-Runs 18 end-to-end tests validating authentication, password complexity, duplicate rejection, RBAC boundary enforcement, task status database persistence, and review approvals:
+All API endpoints are mounted under `/api/v1`. Most routes require a Bearer access token. Project routes also apply project membership and role checks.
+
+| Area | Method and route | Purpose |
+| --- | --- | --- |
+| Auth | `POST /auth/register` | Create a user and session. |
+| Auth | `POST /auth/login` | Authenticate and create a session. |
+| Auth | `POST /auth/refresh` | Rotate refresh session and issue an access token. |
+| Auth | `POST /auth/logout` | Revoke current refresh session. |
+| Auth | `GET /auth/me` | Get authenticated user. |
+| Auth | `POST /auth/change-password` | Change current password. |
+| Users | `GET /users/me`, `PATCH /users/me` | Read or update own profile. |
+| Users | `GET /users/:id` | Read a user profile. |
+| Projects | `GET /projects`, `POST /projects` | List accessible projects or create one. |
+| Projects | `GET /projects/:projectId`, `PATCH /projects/:projectId` | Read or update a project. |
+| Projects | `POST /projects/:projectId/archive` | Archive a project. |
+| Projects | `POST /projects/:projectId/unarchive` | Restore an archived project. |
+| Projects | `DELETE /projects/:projectId` | Delete a project (owner-level operation). |
+| Team | `GET /projects/:projectId/members` | List project members. |
+| Team | `POST /projects/:projectId/invitations` | Create an invitation. |
+| Team | `GET /projects/:projectId/invitations` | List project invitations. |
+| Team | `POST /invitations/accept` | Accept an invitation as an authenticated user. |
+| Team | `DELETE /projects/:projectId/invitations/:invitationId` | Revoke an invitation. |
+| Team | `PATCH /projects/:projectId/members/:memberId` | Update a member role. |
+| Team | `DELETE /projects/:projectId/members/:memberId` | Remove a member. |
+| Tasks | `GET /projects/:projectId/tasks`, `POST /projects/:projectId/tasks` | List or create project tasks. |
+| Tasks | `GET /tasks/:taskId`, `PATCH /tasks/:taskId` | Read or update a task. |
+| Tasks | `PATCH /tasks/:taskId/status` | Update task status/order. |
+| Tasks | `DELETE /tasks/:taskId` | Delete a task. |
+| Comments | `GET /tasks/:taskId/comments`, `POST /tasks/:taskId/comments` | List or create task comments. |
+| Comments | `PATCH /comments/:commentId`, `DELETE /comments/:commentId` | Update or delete a task comment. |
+| Reviews | `GET /projects/:projectId/reviews`, `POST /projects/:projectId/reviews` | List or create review requests. |
+| Reviews | `GET /reviews/:reviewId`, `PATCH /reviews/:reviewId` | Read or update a review request. |
+| Reviews | `PATCH /reviews/:reviewId/status` | Set review verdict/status. |
+| Reviews | `POST /reviews/:reviewId/comments` | Add review feedback. |
+| Snippets | `GET /projects/:projectId/snippets`, `POST /projects/:projectId/snippets` | List/search or create snippets. |
+| Snippets | `GET /snippets/:snippetId`, `PATCH /snippets/:snippetId` | Read or update a snippet. |
+| Snippets | `DELETE /snippets/:snippetId` | Delete a snippet. |
+| Notifications | `GET /notifications` | List current user's notifications. |
+| Notifications | `PATCH /notifications/:notificationId/read` | Mark one notification read. |
+| Notifications | `PATCH /notifications/read-all` | Mark all notifications read. |
+| Notifications | `DELETE /notifications/:notificationId` | Delete a notification. |
+| Dashboard | `GET /dashboard/overview`, `GET /dashboard/analytics` | Fetch user-specific workspace metrics. |
+| Admin | `GET /admin/dashboard`, `GET /admin/users` | Fetch admin metrics or search users. |
+| Admin | `PATCH /admin/users/:userId/status` | Activate or deactivate an account. |
+| System | `GET /health` | Check server health, uptime, and timestamp. |
+
+Request payload schemas are in `server/src/validators/`. The route files are the source of truth for middleware order and access requirements.
+
+## Real-time events
+
+The socket server authenticates connections using the access token and places the connection in a personal `user:<id>` room. Clients can request entry to a `project:<id>` room; the server verifies project membership before joining.
+
+| Event | Scope | Use |
+| --- | --- | --- |
+| `notification:new` | User room | Deliver a newly created notification. |
+| `task:created` | Project room | Tell connected project boards a task was created. |
+| `task:updated` | Project room | Tell clients task details changed. |
+| `task:status_updated` | Project room | Synchronize task status/order changes. |
+| `task:deleted` | Project room | Remove a deleted task from connected clients. |
+| `comment:new` | Project room | Add a task comment to open discussions. |
+| `comment:updated` | Project room | Update a changed task comment. |
+| `comment:deleted` | Project room | Remove a deleted task comment. |
+| `review:created` | Project room | Signal a new review request. |
+| `review:updated` | Project room | Signal review detail changes. |
+| `review:status_updated` | Project room | Signal a review verdict/status change. |
+| `review:comment_new` | Project room | Deliver new review feedback. |
+| `snippet:created` | Project room | Signal a new snippet. |
+| `snippet:updated` | Project room | Signal snippet changes. |
+| `snippet:deleted` | Project room | Signal snippet removal. |
+| `activity:new` | Project room | Deliver a new project activity entry. |
+
+Live delivery requires connected clients and only applies to the event types emitted by the server. Initial screen state is still fetched over REST.
+
+## Security design
+
+- **Password storage:** passwords are hashed with bcryptjs. User serialization removes the password hash.
+- **Access token:** signed JWT bearer token, short-lived, held in client memory.
+- **Refresh session:** HTTP-only cookie; server-side token hash; refresh rotation and logout revocation.
+- **Authentication:** protected API routes verify the access token, load the user, and reject inactive accounts.
+- **Authorization:** platform role and project membership/role checks run on the server.
+- **Input validation:** Zod schemas validate request bodies and selected parameters before controller logic.
+- **Abuse controls:** auth and general API rate limiters are configured.
+- **HTTP controls:** Helmet headers and credential-aware CORS configuration are enabled.
+- **Invitation security:** high-entropy invitation token is hashed before storage and has an expiration.
+
+For a real deployment, use HTTPS, unique production secrets, a least-privilege database identity, a strict allowed-origin list, secure cookie settings, backups, monitoring, and a managed secret store. Development defaults are not suitable for production.
+
+## Testing and build
+
+The repository includes server API tests in `server/src/tests/` and client form tests in `client/src/tests/`. The server test stack uses Vitest and Supertest; the client uses Vitest, React Testing Library, jest-dom, and jsdom.
+
+Run tests:
+
 ```bash
-cd server
 npm test
 ```
-*Result: 18 / 18 tests passing.*
 
-### Frontend Unit Tests (Vitest + React Testing Library)
-Validates login inputs, registration form fields, password mismatch checks, and complexity enforcement:
-```bash
-cd client
-npm test
-```
-*Result: 4 / 4 tests passing.*
+Build both apps:
 
-### Run All Tests Together
-From the root directory:
 ```bash
-npm run test
+npm run build
 ```
+
+The client also has `npm run preview` inside `client/` for previewing a built Vite bundle. A hosted deployment pipeline or CI workflow is not included in this repository.
+
+## Configuration and deployment considerations
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `PORT` | No | API port; defaults to `5000`. |
+| `NODE_ENV` | No | Runtime mode; defaults to `development`. |
+| `MONGODB_URI` (or `MONGO_URI`) | Recommended | MongoDB connection string; local default is `mongodb://127.0.0.1:27017/devcollab`. |
+| `JWT_ACCESS_SECRET` | Set explicitly outside local development | Access-token signing secret. |
+| `JWT_REFRESH_SECRET` | Set explicitly outside local development | Refresh-token signing secret; use a different value from the access secret. |
+| `CLIENT_URL` | No | Allowed client origin; defaults to `http://localhost:5173`. |
+| `COOKIE_DOMAIN` | No | Optional refresh-cookie domain. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | No | Optional SMTP configuration. Invitation links are currently shared manually. |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | No | Optional Cloudinary configuration. |
+
+The server loads `server/.env` (and also checks a root `.env`). Do not add secrets to README examples or commit populated environment files.
+
+### Current implementation boundaries
+
+- No database seed is needed. Accounts and project content are created through the application and stored in the configured MongoDB database.
+- Invitation delivery is a copyable link; automated email delivery is not part of the default flow.
+- Code review information is tracked inside DevCollab; external pull-request merging is not performed by this app.
+- Some records update other connected screens through sockets; all screens fetch their initial records through the API.
+- The repository includes development/build/test commands but no hosted production deployment or CI/CD configuration.
+- `npm run server:clean` removes all data from the database selected by `MONGODB_URI`; it is a destructive maintenance command.
+
+## Resume-ready summary
+
+**DevCollab | Full-Stack Team Collaboration Platform**
+
+Designed and implemented a project-based collaboration application with React, TypeScript, Express, MongoDB, and Socket.IO. Built JWT authentication with rotating, hashed refresh sessions; server-enforced platform and project RBAC; MongoDB-backed project, task, review, comment, snippet, notification, and activity workflows; and authenticated room-based real-time events. Added Zod request validation, rate limiting, security middleware, responsive client flows, and Vitest-based client/server tests.
 
 ---
 
-## 12. Project Viva & Technical Defense Guide
-
-This section provides quick answers to common technical questions asked during MCA viva examinations:
-
-### Q1: Why use both Access Tokens and Refresh Tokens?
-**Answer:** A short-lived JWT access token (15 min) kept in memory minimizes the exposure window if intercepted and prevents database lookups on every request. The long-lived rotating refresh token (7 days) stored in a secure `httpOnly` cookie allows users to stay logged in across page refreshes. Every refresh rotates the session hash in MongoDB, allowing immediate revocation if a session is compromised.
-
-### Q2: How does the Kanban drag-and-drop ensure data consistency?
-**Answer:** The frontend uses `@dnd-kit`. When a card is dropped, the client updates the column optimistically for zero lag, then dispatches `PATCH /api/v1/tasks/:taskId/status` to MongoDB. If the API returns an error, the client rolls back the card to its original position. Once saved, Socket.IO emits `task:status_updated` so all other connected project members see the move in real time without refreshing.
-
-### Q3: Why store tokens as hashes in MongoDB?
-**Answer:** If the database is ever compromised via SQL/NoSQL injection or an unauthorized dump, plain-text tokens would allow attackers to impersonate active user sessions. Storing SHA-256 hashes ensures that dumped tokens cannot be used to forge requests or hijack refresh sessions.
-
-### Q4: How is Role-Based Access Control enforced securely?
-**Answer:** RBAC is enforced on the backend via Express middleware (`requireProjectMember`, `requireProjectRole`, and `requirePlatformRole`), not just by hiding UI buttons in React. If a user attempts to call `DELETE /api/v1/projects/:id` without having the `OWNER` role, the server rejects the request with HTTP `403 Forbidden`.
-
-### Q5: What is the purpose of the MongoDB compound unique index on ProjectMember?
-**Answer:** The index `{ projectId: 1, userId: 1 }` with `{ unique: true }` enforces at the database engine level that a user can never be added to the same project more than once, preventing race conditions during concurrent invitation acceptances.
+<p align="center"><strong>DevCollab</strong> · Plan clearly. Collaborate in real time. Ship with confidence.</p>
